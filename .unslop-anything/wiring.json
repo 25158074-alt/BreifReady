@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "targets": [
+    "src/App.tsx",
+    "src/styles.css",
+    "src/domain/analysis.ts",
+    "src/domain/analysis.test.ts"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "src/App.tsx",
+      "file": "src/App.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 159,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setRequest",
+      "line": 199,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick startReview",
+      "line": 209,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick loadSample",
+      "line": 213,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick clearRequest",
+      "line": 217,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick startReview",
+      "line": 246,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setFilter",
+      "line": 275,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onLocate focusEvidence",
+      "line": 300,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick copyText",
+      "line": 327,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDraft",
+      "line": 336,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick addChecklistItem",
+      "line": 344,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange updateChecklist",
+      "line": 354,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange updateChecklist",
+      "line": 362,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setChecklist",
+      "line": 366,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick copyText",
+      "line": 382,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange updateQuestion",
+      "line": 396,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setQuestions",
+      "line": 402,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick addQuestion",
+      "line": 408,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onLocate",
+      "line": 444,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "page-title",
+      "line": 175,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "request-text",
+      "line": 196,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "request-help",
+      "line": 205,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "request-count",
+      "line": 206,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "preparation-title",
+      "line": 314,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "brief-draft",
+      "line": 333,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/styles.css",
+      "file": "src/styles.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/domain/analysis.ts",
+      "file": "src/domain/analysis.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/domain/analysis.test.ts",
+      "file": "src/domain/analysis.test.ts",
+      "line": 1
+    }
+  ]
+}
