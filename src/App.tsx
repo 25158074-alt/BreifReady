@@ -16,6 +16,7 @@ import {
 import {
   analyzeRequest,
   SAMPLE_REQUEST,
+  syncDeliverablesInDraft,
   type ClientQuestion,
   type RequestAnalysis,
   type ReviewFinding,
@@ -124,7 +125,9 @@ function App() {
   }
 
   function updateChecklist(index: number, patch: Partial<RequestAnalysis['checklist'][number]>) {
-    setChecklist((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item))
+    const next = checklist.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item)
+    setChecklist(next)
+    setDraft((current) => syncDeliverablesInDraft(current, next))
   }
 
   function updateQuestion(index: number, patch: Partial<ClientQuestion>) {
@@ -132,11 +135,19 @@ function App() {
   }
 
   function addChecklistItem() {
-    setChecklist((current) => [...current, {
+    const next = [...checklist, {
       id: `custom-deliverable-${Date.now()}`,
       text: '',
       checked: false,
-    }])
+    }]
+    setChecklist(next)
+    setDraft((current) => syncDeliverablesInDraft(current, next))
+  }
+
+  function removeChecklistItem(index: number) {
+    const next = checklist.filter((_, itemIndex) => itemIndex !== index)
+    setChecklist(next)
+    setDraft((current) => syncDeliverablesInDraft(current, next))
   }
 
   function addQuestion() {
@@ -363,7 +374,7 @@ function App() {
                           aria-label={`Edit deliverable ${index + 1}`}
                           placeholder="Name a deliverable"
                         />
-                        <button className="remove-item" type="button" onClick={() => setChecklist((current) => current.filter((_, itemIndex) => itemIndex !== index))} aria-label={`Remove deliverable ${index + 1}`}>
+                        <button className="remove-item" type="button" onClick={() => removeChecklistItem(index)} aria-label={`Remove deliverable ${index + 1}`}>
                           <Trash2 size={15} aria-hidden="true" />
                         </button>
                       </li>

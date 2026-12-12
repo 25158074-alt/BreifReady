@@ -159,13 +159,59 @@ function getSpans(source: string): Span[] {
   return spans
 }
 
-function firstEvidence(spans: Span[], rule: FieldRule): Span | undefined {
-  const candidates = spans.filter((span) => rule.matchers.some((matcher) => matcher.test(span.text)))
-  return candidates.find((span) => isConcrete(rule, span.text)) ?? candidates[0]
+function isValidCalendarDate(year: number | undefined, month: number, day: number): boolean {
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false
+
+  const checkedYear = year ?? 2000
+  const date = new Date(0)
+  date.setUTCHours(0, 0, 0, 0)
+  date.setUTCFullYear(checkedYear, month - 1, day)
+  return date.getUTCFullYear() === checkedYear
+    && date.getUTCMonth() === month - 1
+    && date.getUTCDate() === day
+}
+
+function monthNumber(name: string): number {
+  const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+  return months.findIndex((month) => month.startsWith(name.toLowerCase())) + 1
 }
 
 function hasExactDate(text: string): boolean {
-  return /\b(?:\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[/.]\d{1,2}[/.]\d{2,4}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:,?\s+\d{4})?|\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:\s+\d{4})?)\b/i.test(text)
+  for (const match of text.matchAll(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/g)) {
+    if (isValidCalendarDate(Number(match[1]), Number(match[2]), Number(match[3]))) return true
+  }
+
+  for (const match of text.matchAll(/\b(\d{1,2})[/.](\d{1,2})[/.](\d{2,4})\b/g)) {
+    const first = Number(match[1])
+    const second = Number(match[2])
+    let month: number
+    let day: number
+    if (first > 12 && second <= 12) {
+      month = second
+      day = first
+    } else if (second > 12 && first <= 12) {
+      month = first
+      day = second
+    } else if (first === second) {
+      month = first
+      day = second
+    } else {
+      continue
+    }
+    if (isValidCalendarDate(Number(match[3]), month, day)) return true
+  }
+
+  const monthPattern = /\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{1,2})(?:,?\s+(\d{4}))?\b/gi
+  for (const match of text.matchAll(monthPattern)) {
+    if (isValidCalendarDate(match[3] ? Number(match[3]) : undefined, monthNumber(match[1]), Number(match[2]))) return true
+  }
+
+  const dayPattern = /\b(\d{1,2})\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:\s+(\d{4}))?\b/gi
+  for (const match of text.matchAll(dayPattern)) {
+    if (isValidCalendarDate(match[3] ? Number(match[3]) : undefined, monthNumber(match[2]), Number(match[1]))) return true
+  }
+
+  return false
 }
 
 function hasAmount(text: string): boolean {
@@ -175,16 +221,22 @@ function hasAmount(text: string): boolean {
 function isConcrete(rule: FieldRule, evidence: string): boolean {
   switch (rule.id) {
     case 'scope':
-      return /\b(?:landing page|website|web app|web application|mobile app|dashboard|report|prototype|checkout|calendar|cards?|API|feature|tool|portal|newsletter|logo|video|design|site)\b/i.test(evidence)
+      return hasRequestedMention(
+        evidence,
+        /\b(?:landing page|website|web app|web application|mobile app|dashboard|report|prototype|checkout|calendar|cards?|API|feature|tool|portal|newsletter|logo|video|design|site)\b/gi,
+      )
     case 'deadline':
-      return hasExactDate(evidence) || /\b(?:within\s+\d+\s+(?:business\s+)?(?:days?|weeks?|months?)|in\s+\d+\s+(?:days?|weeks?)|no later than\s+\d{4}-\d{2}-\d{2})\b/i.test(evidence)
+      return hasExactDate(evidence) || /\b(?:within\s+\d+\s+(?:business\s+)?(?:days?|weeks?|months?)|in\s+\d+\s+(?:days?|weeks?))\b/i.test(evidence)
     case 'budget':
       return hasAmount(evidence) && !/\b(?:about|around|roughly|approximately|maybe|up to|at least|budget of around)\b/i.test(evidence)
     case 'audience':
       return /\b(?:for|aimed at|targeting|used by|serves|help(?:s)?)\s+(?:busy parents|parents|freelancers|small teams|developers|designers|students|teachers|customers|clients)\b/i.test(evidence)
         && !/\b(?:everyone|anyone|all users|general public)\b/i.test(evidence)
     case 'platform':
-      return /\b(?:website|web app|web application|browser|mobile|responsive|desktop|iOS|iPadOS|Android|Windows|macOS)\b/i.test(evidence)
+      return hasRequestedMention(
+        evidence,
+        /\b(?:website|web app|web application|browser|mobile|responsive|desktop|iOS|iPadOS|Android|Windows|macOS)\b/gi,
+      )
     case 'content':
       return /\b(?:I|we|client|you)\s+(?:can|will|can provide|will provide|will send|can send|provide|send|supply)\b/i.test(evidence)
         || /\b(?:provided|supplied|written) by\s+(?:the )?(?:client|customer|team|you|us)\b/i.test(evidence)
@@ -201,6 +253,56 @@ function isConcrete(rule: FieldRule, evidence: string): boolean {
   }
 }
 
+function hasNegatedOrTentativeWording(text: string): boolean {
+  const withoutPositiveDeadlinePhrases = text
+    .replace(/\bno later than\b/gi, '')
+    .replace(/\bnot (?:only|just)\b/gi, '')
+  const politeDirectRequest = /\b(?:can|could|would|will)\s+you\s+(?:please\s+)?(?:build|create|design|develop|make|deliver|implement|include)\b/i.test(text)
+  const negated = /\b(?:do not|don't|does not|doesn't|did not|didn't|will not|won't|cannot|can't|should not|shouldn't|is not|isn't|are not|aren't|was not|wasn't|were not|weren't|has not|hasn't|have not|haven't|not|no|never|without|exclude[sd]?|excluding|avoid)\b/i.test(withoutPositiveDeadlinePhrases)
+  const tentative = /\b(?:maybe|perhaps|possibly|might|ideally|hopefully)\b/i.test(withoutPositiveDeadlinePhrases)
+  const tentativeCould = !politeDirectRequest && /\bcould\b/i.test(withoutPositiveDeadlinePhrases)
+  return (text.includes('?') && !politeDirectRequest) || negated || tentative || tentativeCould
+}
+
+function hasExplicitIntentBeforeMention(text: string, mentionStart: number): boolean {
+  const intents = [...text.matchAll(/\b(?:build|create|design|develop|make|deliver|implement|include|need(?:s)?|want(?:s)?|looking for|require(?:s)?|should|must|support(?:s|ed)?|run(?:s)?|work(?:s)?|target(?:s)?|available)\b/gi)]
+  return intents.some((intent) => {
+    const intentStart = intent.index ?? 0
+    return intentStart <= mentionStart && mentionStart - intentStart <= 80
+  })
+}
+
+function hasRequestedMention(text: string, mentionPattern: RegExp): boolean {
+  for (const match of text.matchAll(mentionPattern)) {
+    if (hasExplicitIntentBeforeMention(text, match.index ?? 0)) return true
+  }
+  return false
+}
+
+function scalarValues(rule: FieldRule, text: string): string[] {
+  if (rule.id === 'budget') {
+    return [...text.matchAll(/(?:[$€£]\s?\d[\d,.]*(?:\s?(?:k|m|thousand|million))?|\b\d[\d,.]*\s?(?:USD|EUR|GBP|dollars|euros|pounds)\b)/gi)]
+      .map((match) => match[0].toLowerCase().replace(/,/g, '').replace(/\s+/g, ''))
+  }
+  if (rule.id === 'deadline') {
+    const datePattern = /\b(?:\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[/.]\d{1,2}[/.]\d{2,4}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:,?\s+\d{4})?|\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:\s+\d{4})?)\b/gi
+    const durationPattern = /\b(?:within\s+\d+\s+(?:business\s+)?(?:days?|weeks?|months?)|in\s+\d+\s+(?:days?|weeks?)|no later than\s+\d{4}-\d{2}-\d{2})\b/gi
+    return [...text.matchAll(datePattern), ...text.matchAll(durationPattern)]
+      .map((match) => match[0].toLowerCase().replace(/,/g, '').replace(/\s+/g, ' ').trim())
+  }
+  return []
+}
+
+function conflictingEvidence(rule: FieldRule, candidates: Span[], source: string): Span | undefined {
+  if (rule.id !== 'budget' && rule.id !== 'deadline') return undefined
+  const concreteCandidates = candidates.filter((candidate) => isConcrete(rule, candidate.text))
+  const values = new Set(concreteCandidates.flatMap((candidate) => scalarValues(rule, candidate.text)))
+  if (values.size < 2) return undefined
+  const start = Math.min(...concreteCandidates.map((candidate) => candidate.start))
+  const end = Math.max(...concreteCandidates.map((candidate) => candidate.end))
+  return { text: source.slice(start, end), start, end }
+}
+
 function findFlags(source: string): VagueFlag[] {
   const flags: VagueFlag[] = []
   VAGUE_TERMS.lastIndex = 0
@@ -212,10 +314,10 @@ function findFlags(source: string): VagueFlag[] {
   return flags
 }
 
-function buildFindings(spans: Span[]): ReviewFinding[] {
+function buildFindings(spans: Span[], source: string): ReviewFinding[] {
   return FIELD_RULES.map((rule) => {
-    const evidence = firstEvidence(spans, rule)
-    if (!evidence) {
+    const candidates = spans.filter((span) => rule.matchers.some((matcher) => matcher.test(span.text)))
+    if (candidates.length === 0) {
       return {
         id: rule.id,
         label: rule.label,
@@ -225,7 +327,10 @@ function buildFindings(spans: Span[]): ReviewFinding[] {
         priority: rule.priority,
       }
     }
-    const status: ReviewStatus = isConcrete(rule, evidence.text) ? 'confirmed' : 'unclear'
+    const conflict = conflictingEvidence(rule, candidates, source)
+    const evidence = conflict ?? candidates.find((candidate) => isConcrete(rule, candidate.text)) ?? candidates[0]
+    const uncertainWording = hasNegatedOrTentativeWording(evidence.text)
+    const status: ReviewStatus = isConcrete(rule, evidence.text) && !conflict && !uncertainWording ? 'confirmed' : 'unclear'
     return {
       id: rule.id,
       label: rule.label,
@@ -233,9 +338,13 @@ function buildFindings(spans: Span[]): ReviewFinding[] {
       evidence: evidence.text,
       evidenceStart: evidence.start,
       evidenceEnd: evidence.end,
-      note: status === 'confirmed'
-        ? 'Explicitly stated. Check that this interpretation matches the client’s intent.'
-        : 'Mentioned, but the wording leaves a decision open.',
+      note: conflict
+        ? 'Conflicting values appear in the request; confirm which one applies.'
+        : status === 'confirmed'
+          ? 'Explicitly stated. Check that this interpretation matches the client’s intent.'
+          : uncertainWording
+            ? 'Mentioned, but the wording negates or qualifies the requirement.'
+            : 'Mentioned, but the wording leaves a decision open.',
       question: rule.question,
       priority: rule.priority,
     }
@@ -247,10 +356,13 @@ function buildChecklist(source: string): ChecklistSuggestion[] {
     /\b(?:landing page|home ?page|website|web application|web app|mobile app|weekly meal calendar|meal calendar|calendar|recipe cards?|favorites?|dashboard|checkout|admin panel|API|newsletter|contact page|booking system|search feature|prototype|report|logo|video|portal)\b/gi,
   ]
   const matches: Array<{ text: string; start: number }> = []
-  for (const pattern of patterns) {
-    pattern.lastIndex = 0
-    for (const match of source.matchAll(pattern)) {
-      matches.push({ text: match[0], start: match.index ?? 0 })
+  for (const span of getSpans(source)) {
+    for (const pattern of patterns) {
+      pattern.lastIndex = 0
+      for (const match of span.text.matchAll(pattern)) {
+        if (hasNegatedOrTentativeWording(span.text) || !hasExplicitIntentBeforeMention(span.text, match.index ?? 0)) continue
+        matches.push({ text: match[0], start: span.start + (match.index ?? 0) })
+      }
     }
   }
   const unique = new Map<string, { text: string; start: number }>()
@@ -302,6 +414,19 @@ function buildDraft(findings: ReviewFinding[], checklist: ChecklistSuggestion[])
   ].join('\n')
 }
 
+export function syncDeliverablesInDraft(draft: string, checklist: ChecklistSuggestion[]): string {
+  const heading = 'DELIVERABLES CHECKLIST'
+  const followingHeading = 'OPEN DECISIONS'
+  const headingStart = draft.indexOf(heading)
+  if (headingStart < 0) return draft
+  const contentStart = headingStart + heading.length
+  const followingHeadingStart = draft.indexOf(followingHeading, contentStart)
+  if (followingHeadingStart < 0) return draft
+
+  const items = checklist.map((item) => `- [${item.checked ? 'x' : ' '}] ${item.text}`).join('\n')
+  return `${draft.slice(0, contentStart).trimEnd()}\n${items}\n\n${draft.slice(followingHeadingStart)}`
+}
+
 function buildQuestions(findings: ReviewFinding[]): ClientQuestion[] {
   return findings
     .filter((finding) => finding.status !== 'confirmed')
@@ -323,7 +448,7 @@ function buildQuestions(findings: ReviewFinding[]): ClientQuestion[] {
 
 export function analyzeRequest(source: string): RequestAnalysis {
   const spans = getSpans(source)
-  const findings = buildFindings(spans)
+  const findings = buildFindings(spans, source)
   const vagueFlags = findFlags(source)
   const checklist = buildChecklist(source)
   const questions = buildQuestions(findings)
