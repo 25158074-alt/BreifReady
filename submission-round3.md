@@ -5,11 +5,12 @@
 
 ## Submission links
 
-- **Published project:** https://briefready-ec8avobe.manus.space
+- **Final project (GitHub Pages):** https://25158074-alt.github.io/BreifReady/
 - **Source repository:** https://github.com/25158074-alt/BreifReady
+- **Manus-hosted copy:** https://briefready-ec8avobe.manus.space
 - **Clone and run instructions:** [README.md](https://github.com/25158074-alt/BreifReady/blob/main/README.md)
 
-The Project Dashboard’s General access is set to **Anyone with the link**. I verified the published URL in a signed-out browser session; the app loaded without a Manus sign-in. BriefReady has no user account or login requirement.
+GitHub Pages serves the production build through GitHub Actions. BriefReady requires no login. The Manus-hosted copy remains public to anyone with the link.
 
 ## Product
 
@@ -56,12 +57,13 @@ Automated checks passed at application checkpoint `9878b1c`:
 - `pnpm typecheck`: passed.
 - `pnpm build`: passed; Vite generated the static production site.
 - `git diff --check`: passed.
+- [GitHub Actions deployment run 50031206947](https://github.com/25158074-alt/BreifReady/actions/runs/50031206947): tests, production build, and Pages deployment passed.
 
 Manual browser checks on the project preview confirmed the empty state, request review, exact evidence display, and the conflicting-budget Unclear state. Repeated checklist and question additions produced unique IDs. Checklist text and check states appeared in the brief. Editing a reviewed request signalled stale results and allowed a rerun. A denied clipboard permission produced failure feedback. Reload discarded the request and working draft as designed.
 
 A 375 px-wide render from the project development server was visually inspected. The layout showed no visible horizontal overflow. The Project Dashboard’s embedded preview remained on “Loading preview,” so mobile interaction against the live site was not verified. The tested clipboard path was permission-denied; a successful clipboard write was not independently confirmed.
 
-The published URL was opened in a signed-out browser session and displayed the BriefReady empty state, confirming link access without a login prompt.
+The Manus-hosted URL displayed the BriefReady empty state while signed out. GitHub Pages returned HTTP 200 for the app HTML and production JavaScript/CSS under `/BreifReady/assets/`, confirming public access and correct asset paths.
 
 ## Limits and open scope
 
