@@ -25,6 +25,12 @@ pnpm build
 
 `pnpm test` runs the Vitest regression suite. `pnpm typecheck` runs the TypeScript project checks. `pnpm build` type-checks and writes the production site to `dist/`.
 
+## Deploy with GitHub Pages
+
+The `Deploy to GitHub Pages` workflow runs tests, builds the app, and deploys the `dist/` directory on pushes to `main` or when started manually. Set the repository’s Pages source to **GitHub Actions** under **Settings → Pages → Build and deployment**.
+
+The deployed project URL is https://25158074-alt.github.io/BreifReady/. GitHub Actions builds with the repository subpath; local and Manus builds continue to use the root path.
+
 ## Use the app
 
 1. Paste one client request, or select **Load example** to inspect the sample.
