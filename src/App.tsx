@@ -40,6 +40,7 @@ function App() {
   const [filter, setFilter] = useState<FindingFilter>('all')
   const [feedback, setFeedback] = useState('')
   const requestRef = useRef<HTMLTextAreaElement>(null)
+  const customItemId = useRef(0)
 
   const findings = analysis?.findings ?? []
   const visibleFindings = useMemo(
@@ -135,8 +136,9 @@ function App() {
   }
 
   function addChecklistItem() {
+    customItemId.current += 1
     const next = [...checklist, {
-      id: `custom-deliverable-${Date.now()}`,
+      id: `custom-deliverable-${customItemId.current}`,
       text: '',
       checked: false,
     }]
@@ -151,8 +153,9 @@ function App() {
   }
 
   function addQuestion() {
+    customItemId.current += 1
     setQuestions((current) => [...current, {
-      id: `custom-question-${Date.now()}`,
+      id: `custom-question-${customItemId.current}`,
       text: '',
       priority: 3,
       topic: 'Your question',
